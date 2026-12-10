@@ -217,7 +217,7 @@
       <div class="grid">
         <div>
           <label for="prefix">Prefix</label>
-          <input type="text" id="prefix" value="OZ" placeholder="e.g. OZ, AS, NT" />
+          <input type="text" id="prefix" placeholder="e.g. AB, CD" />
         </div>
 
         <div>
@@ -394,10 +394,11 @@
     }
 
     function buildFilename(prefix, country, idx) {
-      const p = (prefix || "").trim() || "OZ";
-      if (country === "MY") return `${p} MY ${idx}.txt`;
-      if (country === "TH") return `${p} TH OW ${idx}.txt`;
-      return `${p} BD OW ${idx}.txt`;
+      const p = (prefix || "").trim();
+      const head = p ? `${p} ` : "";
+      if (country === "MY") return `${head}MY ${idx}.txt`;
+      if (country === "TH") return `${head}TH OW ${idx}.txt`;
+      return `${head}BD OW ${idx}.txt`;
     }
 
     function createProfile(prefix, country, idx) {
@@ -486,7 +487,7 @@
 
         statusText.textContent = "Packaging .ZIP...";
         const blob = await zip.generateAsync({ type: "blob" });
-        const cleanPrefix = (prefix || "").trim() || "OZ";
+        const cleanPrefix = (prefix || "").trim() || "NONE";
         const zipName = `profiles_${cleanPrefix}_${country}_${startIndex}_${startIndex + count - 1}.zip`;
 
         const link = document.createElement("a");
