@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile Data Generator — ML Test Suite</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2ea043;
+      --accent-hover: #3fb950;
+      --blue: #58a6ff;
+      --danger: #f85149;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(88, 166, 255, 0.14);
+      color: var(--blue);
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      font-weight: 500;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    select:focus,
+    input[type="number"]:focus {
+      border-color: var(--blue);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--muted);
+    }
+
+    .status {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .preview-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .sample-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      position: relative;
+    }
+
+    .sample-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--blue);
+      margin-bottom: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .copy-mini {
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+    }
+
+    .copy-mini:hover {
+      border-color: var(--blue);
+    }
+
+    pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.83rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .meta-info {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Profile Data Generator <span class="badge">ML Test Suite</span></h1>
+      <span style="font-size: 0.84rem; color: var(--muted);">Client-side · Zero backend</span>
+    </header>
+
+    <div class="card">
+      <div class="grid">
+        <div>
+          <label for="region">Region</label>
+          <select id="region">
+            <option value="MY">MY — Malaysia (OZ MY {idx}.txt)</option>
+            <option value="TH">TH — Thailand (OZ TH OW {idx}.txt)</option>
+            <option value="BD">BD — Bangladesh ({idx} BD OW.txt)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="startIndex">Start Index</label>
+          <input type="number" id="startIndex" value="1" min="1" step="1" />
+        </div>
+
+        <div>
+          <label for="count">File Count</label>
+          <input type="number" id="count" value="25" min="1" max="50000" step="1" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="downloadBtn" class="btn-primary">Generate & Download .ZIP</button>
+        <button id="previewBtn" class="btn-secondary">Refresh Preview</button>
+        <span id="statusText" class="status">Ready to generate</span>
+      </div>
+
+      <div class="meta-info" id="poolStats"></div>
+    </div>
+
+    <div class="card">
+      <div class="preview-header">
+        <span class="preview-title">Generated Profile Preview (first 3 files)</span>
+      </div>
+      <div id="previewGrid" class="preview-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const MIN_LENGTH = 10;
+    const MAX_LENGTH = 15;
+    const DOMAINS = ["proton.me", "protonmail.com"];
+
+    const RAW_MY_POOLS = [
+      ["Aabdeen", "Aabid", "Aadam", "Aadil", "Aaish", "Aakif", "Aamir", "Aaqil", "Aarif", "Aasim", "Aatif", "Aayid", "Abbaad", "Abbaas", "Abdul Azeez", "Abdul Baari", "Abdul Baasid", "Abdul Fattaah", "Abdul Ghafoor", "Abdul Ghani", "Abdul Haadi", "Abdul Hai", "Abdul Hakeem", "Abdul Haleem", "Abdul Hameed", "Abdul Jabbaar", "Abdul Jaleel", "Abdul Kader", "Abdul Kareem", "Abdul Khaliq", "Abdul Lateef", "Abdul Maalik", "Abdul Majeed", "Abdul Noor", "Abdul Qayyoom", "Abdul Quddoos", "Abdul Rauf", "Abdul Waahid", "Abdul Wadood", "Abdul Wahaab", "Abdullah", "Abdur Raheem", "Abdur Rahmaan", "Abdur Raqeeb", "Abdur Rasheed", "Abdur Razzaaq", "Abdus Salam", "Abdus Samad", "Abdut Tawwab", "Abood", "Abyad", "Adeeb", "Adham", "Adnaan", "Afeef", "Ahmed", "Aiman", "Akram", "Alawi", "Ali", "Amaan", "Amaanullah", "Ameen", "Ameer", "Amjad", "Ammaar", "Amru", "Anas", "Annnees", "Anwar", "Aqeel", "Arafaat", "Arhab", "Arkaan", "Arshad", "Asad", "Aseel", "Asghar", "Ashqar", "Ashraf", "Aslam", "Asmar", "Awad", "Awf", "Awn", "Awni", "Ayyoob", "Azhaar", "Azmi", "Azzaam", "Baahir", "Baaqir", "Baasim", "Badr", "Badraan", "Badri", "Badruddeen", "Baheej", "Bakar", "Bandar", "Basheer", "Bassaam", "Bassil", "Bilaal", "Bishr", "Burhaan", "Daamir", "Daawood", "Daif", "Daifallah", "Daleel", "Dhaafir", "Dhaahir", "Dhaakir", "Dhaki", "Dhareef", "Faadi", "Faadil", "Faai Z", "Faaid", "Faaiq", "Faalih", "Faaris", "Faarooq", "Faatih", "Faatin", "Fahd", "Faheem", "Fahmi", "Faisal", "Faraj", "Farajallah", "Fareed", "Farhaan", "Fateen", "Fat'hi", "Fawwaaz", "Fawz", "Fawzi", "Fayyaad", "Fikri", "Fuaad", "Furqaan", "Ghaali", "Ghaalib", "Ghaamid", "Ghaazi", "Ghassaan", "Haafil", "Haajid", "Haamid", "Haani", "Haarith", "Haaroon", "Haashid", "Haashim", "Haatim", "Haazim", "Haitham", "Hakam", "Hamad", "Hamdaan", "Hamdi", "Hamood", "Hamza", "Haneef", "Hanlala", "Hasan", "Hazm", "Hibbaan", "Hilaal", "Hilmi", "Hishaam", "Hudhaifa", "Humaid", "Humaidaan", "Huraira", "Husaam", "Husain", "Husni", "Ibrahim", "Idrees", "Ihaab", "Ikram", "Ilyaas", "Imaad", "Imraan", "Irfaan", "Isaam", "Ishaaq", "Ismad", "Ismaeel", "Iyaad", "Izzaddeen", "Izzat", "Jaabir", "Jaad", "Jaadallah", "Jaarallah", "Jaasim", "Jaasir", "Jafar", "Jalaal", "Jamaal", "Jameel", "Jareer", "Jasoor", "Jawaad", "Jawhar", "Jihaad", "Jiyaad", "Jubair", "Jumail", "Junaid", "Kaalim", "Kaamil", "Kaarim", "Kabeer", "Kaleem", "Kamaal", "Kamaaluddeen", "Kameel", "Kanaan", "Katheer", "Khaalid", "Khairi", "Khaleefa", "Khaleel", "Labeeb", "Luqmaan", "Lutfi", "Luwai", "Ma,Roof", "Maahir", "Maaiz", "Maa'iz", "Maajid", "Maazin", "Mahboob", "Mahdi", "Mahfooz", "Mahmood", "Mahuroos", "Maisara", "Maisoon", "Majdi", "Mamdooh", "Mamoon", "Mansoor", "Marwaan", "Marzooq", "Mashal", "Masood", "Mastoor", "Mawdood", "Mazeed", "Miqdaad", "Miqdaam", "Misfar", "Mishaari", "Moosha", "Mu,Aawiya", "Muaaid", "Muammar", "Mubarak", "Mubashshir", "Mudrik", "Mufeed", "Muhaajir", "Muhammad", "Muhsin", "Muhyddeen", "Mujahid", "Mukarram", "Mukhtaar", "Mundhir", "Muneeb", "Muneef", "Muneer", "Munjid", "Munsif", "Muntasir", "Murshid", "Musaaid", "Mus'ab", "Musaddiq", "Musheer", "Mushtaaq", "Muslih", "Muslim", "Mustaba", "Mutammam", "Mutasim", "Muthanna", "Mutlaq", "Muzammil", "Naadir", "Naaif", "Naaji", "Naasif", "Naasiruddeen", "Naazil", "Naazim", "Nabeeh", "Nabeel", "Nadeem", "Nadheer", "Najeeb", "Najeem", "Naseem", "Naseer", "Nashat", "Nassaar", "Nawaar", "Nawf", "Nawfal", "Nazmi", "Neeshaan", "Nizaam", "Nizaar", "Noori", "Nu'maan", "Numair", "Qaaid", "Qaasim", "Qais", "Quraish", "Qutb", "Raadi", "Raafi", "Raaid", "Raaji", "Raakaan", "Raamiz", "Raashid", "Rabi", "Rafeeq", "Raihaan", "Rajaa", "Rajab", "Ramalaan", "Ramzi", "Rashaad", "Rasheeq", "Rayyaan", "Razeen", "Rida", "Ridwaan", "Rifaah", "Rifat", "Riyaal", "Rushdi", "Ruwaid", "Saabiq", "Saabir", "Saadiq", "Saahir", "Saajid", "Saalih", "Saalim", "Saami", "Saamir", "Sabaah", "Sabri", "Sad", "Sadi", "Sadoon", "Saeed", "Safar", "Safwaan", "Sahl", "Saif", "Sakeen", "Salaah", "Saleel", "Saleem", "Saleet", "Salmaan", "Samir", "Saood", "Saqr", "Shaafi", "Shaaheen", "Shaahir", "Shaakir", "Shaamikh", "Shaamil", "Shabaan", "Shaddaad", "Shafeeq", "Shaheed", "Shaheer", "Shakeel", "Shameem", "Shaqeeq", "Sharaf", "Shawqi", "Shihaab", "Shuaib", "Shujaa", "Shukri", "Shuraih", "Siddeeqi", "Sidqi", "Silmi", "Siraaj", "Sirajuddeen", "Subhi", "Sufyaan", "Suhaib", "Suhail", "Sulaimaan", "Sultan", "Suwailim", "Taaha", "Taahir", "Taaj", "Taajuddeen", "Taalib", "Taamir", "Taariq", "Taiseer", "Talaal", "Talha", "Tameem", "Tammaam", "Taqi", "Tareef", "Tawfeeq", "Tawheed", "Tayyib", "Thaamir", "Thaaqib", "Tufail", "Turki", "Ubaida", "Umair", "Umar", "Unais", "Uqbah", "Usaama", "Uthmaa N", "Uwais", "Waail", "Waatiq", "Waddaah", "Wajdi", "Wajeeb", "Wajeeh", "Waleed", "Waseef", "Waseem", "Wisaam", "Yaasir", "Ya'eesh", "Yahya", "Ya'qoob", "Yoonus", "Yoosuf", "Yusri", "Zaahid", "Zaahir", "Zaaid", "Zaamil", "Zaghlool", "Zaid", "Zaidaan", "Zain", "Zainuddeen", "Zakariyya", "Zaki", "Zameel", "Zayyaan", "Ziyaad", "Zubair", "Zufar", "Zuhair", "Zuraara"],
+      ["Adi", "Adi Putera", "Adi Putra", "Adiputera", "Adiputra", "Agung", "Agus", "Ahad", "Andika", "Anuar", "Atan", "Awang", "Baba", "Bachok", "Bagus", "Bambang", "Basuki", "Bayu", "Benderang", "Bestari", "Bijaya", "Bintang", "Biru", "Bongsu", "Budi", "Budiarto", "Bujang", "Bulat", "Che", "Chik", "Danang", "Danial", "Daniel", "Daud", "Daut", "Demak", "Demang", "Deraman", "Deris", "Desa", "Dollah", "Dumadi", "Elias", "Elyas", "Embong", "Fajar", "Gana", "Gombak", "Hamengku", "Haron", "Hijau", "Hitam", "Indera", "Ishak", "Isnin", "Izzat", "Jati", "Jaya", "Jebat", "Jejaka", "Jiwa", "Johan", "Jumaat", "Jusoh", "Kamat", "Kamis", "Kechik", "Kepli", "Kesuma", "Khamis", "Kipli", "Kuning", "Labuh", "Lanang", "Leman", "Lokman", "Lukman", "Luncai", "Mail", "Malim", "Mamat", "Mat", "Megat", "Merdeka", "Muda", "Mulia", "Nerang", "Noh", "Omar", "Osman", "Perang", "Perwira", "Puteh", "Putera", "Putih", "Putra", "Rabu", "Rai", "Raja", "Sabtu", "Sagari", "Sangkara", "Selamat", "Selasa", "Seman", "Senin", "Shuib", "Sugriwa", "Suib", "Sulong", "Sulung", "Suria", "Tanggang", "Taufan", "Teh", "Tempawi", "Teruna", "Tuah", "Uda", "Ujang", "Ungu", "Usop", "Wira", "Yaacob", "Yaakob", "Yaakop", "Yahaya", "Yeop", "Yunos", "Zakaria", "Zulkarnain", "Zulkifli", "Zulkipli"]
+    ];
+
+    const RAW_TH_POOLS = [
+      ["Aat", "Aawut", "Adirake", "Akkanee", "Akkarat", "Alak", "Amnuay", "Anada", "Ananada", "Ananda", "Anand", "Annan", "Anon", "Anuia", "Anuman", "Anurak", "Anuthat", "Apichart", "Aran", "Aroon", "Arthit", "Ashwin", "Asnee", "Athiti", "Atid", "Badinton", "Baharn", "Bahn", "Bandasak", "Banjong", "Banlop", "Banlue", "Bannarasee", "Bannarot", "Bannasorn", "Banthorn", "Banwithit", "Banyat", "Banyong", "Bapit", "Barinai", "Barinot", "Baritharn", "Baroma", "Baveethran", "Bawornnon", "Bawornthath", "Bhakdi", "Bhichai", "Bin", "Bodesta", "Boonchu", "Boonma", "Boonpipob", "Boontung", "Brosong", "Buangam", "Budin", "Bunbongkarn", "Bunkit", "Bunyakorn", "Bunyapoo", "Buppakorn", "Burapol", "Burimas", "Burin", "Burit", "Burut", "Cha", "Chai", "Chairat", "Chaisai", "Chaiya", "Chaiyanuchit", "Chaiyo", "Chakan", "Chakrabandhu", "Chakri", "Chalerm", "Chalermchai", "Chaloem", "Chalong", "Changsai", "Channarong", "Chanthara", "Chao", "Chaovalit", "Chaowas", "Charnchai", "Charoen", "Charoensom", "Charong", "Chatalerm", "Chatchalerm", "Chatchawee", "Chatchom", "Chatichai", "Chatri", "Chaturon", "Chavalit", "Chayan", "Chayond", "Cheewaket", "Chennoi", "Chermsak", "Chesda", "Chet", "Chetta", "Chinawoot", "Chiradet", "Chomanan", "Chompoo", "Chon", "Chongrak", "Choochai", "Chuachai", "Chuan", "Chuanchen", "Chuchai", "Chuia", "Chula", "Chulamai", "Churai", "Chuthamani", "Daeng", "Damrong", "Danai", "Danit", "Danunan", "Danusorn", "Daran", "Daranpob", "Darin", "Decha", "Deng", "Denpoom", "Dentharonee", "Dhipyamongkol", "Dilok", "Diloktham", "Disakorn", "Disnadda", "Disorn", "Ditaka", "Dithakar", "Ditt", "Dok", "Dolrit", "Dolsook", "Dorn", "Duchanee", "Emjaroen", "Erawan", "Fah", "Fufanwonich", "Gee", "Hainad", "Hanuman", "Hiran", "Intradit", "Ittiporn", "Jaidee", "Jao", "Jarunsuk", "Jatukamramthep", "Jaturun", "Jayavarman", "Jessupha", "Jettrin", "Jirasak", "Jutharat", "Kaan", "Kaandit", "Kacha", "Kamalakorn", "Kamalanan", "Kamalat", "Kamik", "Kamnan", "Kamolpob", "Kamolpoo", "Kamut", "Kan", "Kananat", "Kanaporn", "Kanasanan", "Kanda", "Kandad", "Kanin", "Kanisorn", "Kankawee", "Kanok", "Kanokpol", "Kantapol", "Kantapong", "Kantayot", "Kantharat", "Kanthee", "Kanthorn", "Kantinan", "Kantitat", "Kantsak", "Kantsom", "Kanut", "Kapp", "Karan", "Karanyapat", "Karin", "Karit", "Karmatha", "Karn", "Karom", "Kasan", "Kasem", "Kasemchai", "Kasemsan", "Kasidid", "Kasin", "Kasom", "Kate", "Kathawut", "Kavi", "Kawee", "Kawin", "Kawinpob", "Keerati", "Keetau", "Khakanang", "Khanti", "Khattiya", "Khem", "Khemanan", "Khematat", "Khematin", "Khemin", "Khemkhaeng", "Khun", "Khunpol", "Khunsoek", "Kiet", "Kiettinonnapat", "Kiettisuk", "Kimhan", "Kirakorn", "Kit", "Kitsakan", "Kitsakorn", "Kitt", "Kitti", "Kittibun", "Kittichai", "Kittichat", "Kittikawin", "Kittikchorn", "Kittikorn", "Kittinai", "Kittinan", "Kittipob", "Kittipon", "Kittipoom", "Kittiporn", "Kittipot", "Kittisak", "Kittitat", "Kittithorn", "Kittiwin", "Kla", "Klahan", "Kob", "Kolatee", "Komalat", "Komn", "Kongbej", "Kongkidakorn", "Kongpob", "Kongsampong", "Konthee", "Konthorn", "Koradol", "Korakod", "Koran", "Korapoo", "Korasut", "Koratak", "Korn", "Kornballop", "Kot", "Kovit", "Krairawee", "Kraisee", "Kraisingha", "Kraiwin", "Krarayoon", "Kriangsak", "Kriengsak", "Kris", "Krisik", "Krit", "Krita", "Kritsada", "Krittameth", "Krittanoo", "Krittapat", "Krittapot", "Krittayot", "Krittin", "Krittinai", "Krittithee", "Kukrit", "Kulit", "Kulpat", "Kulturn", "Kunach", "Kunanan", "Kunn", "Kunnthorn", "Kusa", "Kusum", "Kutsa", "Kwanchai", "Kwanjai", "Lam", "Lamom", "Lamon", "Lap", "Lek", "Loesan", "Lui", "Luk", "Maha", "Malian", "Maliwan", "Manee", "Manitho", "Mee", "Metananda", "Mok", "Mokkhavesa", "Molthisok", "Mongkut", "Monyakul", "Muoi", "Nadee", "Nak", "Nakaret", "Nakarin", "Nanthapob", "Nanthayot", "Nanthit", "Nantin", "Nantipat", "Nantiworn", "Napan", "Napat", "Napatthorn", "Napon", "Narai", "Naris", "Narisa", "Narong", "Narongrit", "Narongwit", "Naruerong", "Naruesorn", "Nat", "Natee", "Nathawat", "Nattadanai", "Nattakamol", "Nattakan", "Nattanai", "Nattanan", "Nattanon", "Nattapat", "Nattapon", "Nattaron", "Nattasit", "Nattasom", "Nattasut", "Nattawat", "Nattaworn", "Nattayot", "Natthapong", "Natthawut", "Nawanthorn", "Nawat", "Nawatkorn", "Nawin", "Nekk", "Net", "Netithorn", "Netiwit", "Ngam", "Ngoen", "Nibun", "Nikom", "Nikon", "Nimman", "Nimmit", "Nintau", "Nipaat", "Nipat", "Niphon", "Nipit", "Nipitpon", "Nipon", "Nipun", "Niran", "Nirawit", "Nirin", "Nirund", "Nissorn", "Nit", "Nithan", "Nithikorn", "Nithit", "Nithoon", "Nitithorn", "Nitthan", "Nitthon", "Niwat", "Niwit", "Niyom", "Nodthakorn", "Noi", "Non", "Nongchai", "Nongkhai", "Nonpawit", "Nontapan", "Nontawat", "Nontiyut", "Nopjira", "Noppadon", "Noppadorn", "Noppakorn", "Noppasin", "Noppathee", "Noppawin", "Norachai", "Norrapan", "Norrapon", "Norrathee", "Norrawee", "Norraworn", "Nuananong", "Nuengnimman", "Nugoon", "Nui", "Nung", "Nut", "Obb", "Olan", "Osathee", "Othong", "Paan", "Paanthath", "Pairat", "Pairote", "Paitoon", "Pakhdi", "Palat", "Pamut", "Pan", "Panas", "Panat", "Panithi", "Pann", "Pannathath", "Pannathorn", "Pannawat", "Panthorn", "Papangkorn", "Paparn", "Papawin", "Papob", "Papon", "Paponsan", "Paponthanai", "Paponthee", "Paradorn", "Parama", "Paraman", "Paramat", "Paramendr", "Paranat", "Parat", "Parin", "Parit", "Parnchand", "Paron", "Parun", "Pasan", "Pasat", "Pasut", "Pathanin", "Pathapee", "Pathit", "Patipon", "Patt", "Pattama", "Pawaret", "Pawarit", "Pawaritsorn", "Pawarut", "Pawat", "Paween", "Pawin", "Pawit", "Pawornruj", "Payut", "Pet", "Petch", "Petchara", "Petchra", "Phaibun", "Phaithoon", "Phanumas", "Phara", "Phassakorn", "Phatra", "Phatson", "Phet", "Phichai", "Phichit", "Phinihan", "Phisan", "Phongsak", "Phraisong", "Phueng", "Phuri", "Phya", "Pichai", "Pichit", "Pidok", "Pira", "Piya", "Piyabutr", "Piyapat", "Piyapon", "Piyatat", "Piyawat", "Ponggool", "Pongkun", "Pongpanet", "Pongpob", "Pongrit", "Pongsom", "Pongtham", "Pra", "Pracha", "Prachuab", "Prakit", "Prakorb", "Pralop", "Pramanat", "Pramod", "Pramoj", "Pramon", "Pran", "Pranai", "Pranon", "Pranop", "Prapaan", "Prapan", "Prapawit", "Prasong", "Prasopchai", "Pravat", "Praves", "Prawanwit", "Prawee", "Praween", "Praya", "Prayut", "Preet", "Prem", "Pricha", "Prid", "Pridi", "Prisna", "Pritsadee", "Pritsanee", "Proi", "Pu", "Puenthai", "Puran", "Puttipat", "Rachotai", "Raegan", "Rajanon", "Rak", "Rama", "Rand", "Rangsan", "Rangsiman", "Ratanankorn", "Ratri", "Ratsami", "Rawee", "Ritthirong", "Ronnapee", "Runrot", "Sajja", "Sakchai", "Sakda", "Samak", "Sampan", "Samyan", "Sanan", "Sanouk", "Santichai", "Sanun", "Sap", "Saranyu", "Sarathoon", "Sarawong", "Sarawut", "Sarit", "Sarut", "Sataheep", "Satayu", "Satra", "Satrud", "Savit", "Sawai", "Sawat", "Seni", "Seri", "Si", "Siam", "Siddhi", "Sin", "Singnum", "Sinn", "Snoh", "Som", "Sombat", "Somchai", "Somchair", "Somchith", "Somdej", "Somdetch", "Sompron", "Somsak", "Somwang", "Son", "Sonchai", "Songgram", "Songpob", "Songpole", "Songwut", "Soo", "Sook", "Sophuk", "Srimuang", "Staporn", "Su", "Suchin", "Suchinda", "Sud", "Suda", "Sudarak", "Suk", "Sulak", "Sum", "Sumatra", "Sunan", "Suntarankul", "Sunti", "Sunya", "Sup", "Supachai", "Suphatra", "Suphayok", "Supoj", "Supp", "Sura", "Surasak", "Surat", "Surin", "Suriwongse", "Suriyawong", "Sutep", "Suthep", "Suttipong", "Taan", "Tadpol", "Tadpong", "Tadsuang", "Tadthep", "Tadthon", "Taeng", "Tai", "Tak", "Takdanai", "Taksin", "Tam", "Tamnurath", "Tanakrit", "Tangpanitharn", "Tanit", "Tanupat", "Tanusorn", "Tanutam", "Tapp", "Tappasan", "Taran", "Tarrin", "Tassapon", "Tau", "Taweepak", "Taweerat", "Tayakorn", "Tayut", "Teepakorn", "Teepth", "Teera", "Tep", "Teptath", "Thahan", "Thaklaew", "Thammanit", "Thammaraja", "Thammasorn", "Thampapon", "Thampon", "Thamwat", "Thanaboon", "Thanadol", "Thanadun", "Thanalop", "Thanandorn", "Thananop", "Thanapon", "Thanapoom", "Thanarat", "Thanat", "Thanatat", "Thanawan", "Thanawat", "Thanawin", "Thanayut", "Thanee", "Thanetpol", "Thanid", "Thanik", "Thanin", "Thanit", "Thanom", "Thanut", "Thanwa", "Thanya", "Thapthim", "Tharathep", "Tharathorn", "Tharit", "Tharn", "Thath", "Thawan", "Thawanya", "Thawi", "Thawin", "Thawit", "Thayot", "Theema", "Theepob", "Theera", "Theeradon", "Theerameth", "Theeranai", "Theeranop", "Theerapat", "Theerapatpong", "Theerat", "Theeratham", "Theeratorn", "Theerit", "Theerut", "Theesud", "Theethath", "Thinnakorn", "Thipok", "Thira", "Thirakun", "Thiramon", "Thiranai", "Thiraput", "Thirdpong", "Thith", "Thiti", "Thitipan", "Thitisan", "Thitisorn", "Thitiwat", "Thitiwut", "Thongchai", "Thongkon", "Thoranan", "Thorm", "Thorn", "Thornthep", "Thuanthong", "Thurdchai", "Thuwanan", "Ti", "Tikatath", "Tiloka", "Ting", "Tinn", "Tinnakiet", "Tinnakit", "Tinnakorn", "Tinnapat", "Tinnapob", "Tiron", "Tisorn", "Tiwat", "Ton", "Tong", "Tongkanlong", "Tonnakorn", "Tosanakorn", "Totsakan", "Toy", "Trai", "Traikun", "Traipob", "Traipoom", "Traitod", "Trat", "Trin", "Trinai", "Trintawat", "Tuksin", "Tulathorn", "Ubol", "Udom", "Unakan", "Uthai", "Varunvirya", "Vessandan", "Vichit", "Vidura", "Virote", "Vit", "Vitaya", "Vitchu", "Vithoon", "Vuthisit", "Warun", "Wasan", "Wasi", "Watchara", "Wattana", "Wayupak", "Weera", "Winai", "Wiset", "Witsanunat", "Wittaya", "Witthawat", "Witthaya", "Wongsawk", "Worrawut", "Xuwicha", "Yai", "Yhukon", "Yindee", "Yod", "Yongyuth", "Yuthakon"],
+      ["Adulet", "Ahunai", "Akradej", "Amornchantanakorn", "Apichart", "Ariyanuntaka", "Aromdee", "Atchariyaboonyong", "Atitarn", "Banruerit", "Benjawan", "Bhirombhakdi", "Boonliang", "Boonmee", "Boripat", "Bunnag", "Bunyasarn", "Chadee", "Chaipatana", "Chaipoowapat", "Chaiprasit", "Chaisurivirat", "Chaiyachue", "Chaiyasan", "Chaiyawan", "Chakrabonse", "Chalerm", "Chalor", "Chamlong", "Chamroon", "Chanpakdee", "Chansiri", "Charanachitta", "Charoenkul", "Chatwilai", "Chearavanont", "Cheenchamras", "Chirathivat", "Choonhavan", "Choonhavon", "Choosak", "Chuasiriporn", "Chumphorn", "Chuthathep", "Chutimant", "Dabaransi", "Dahkling", "Dajpaisarn", "Damrongsak", "Darawan", "Diskul", "Ekaluck", "Gason", "Hitapot", "Honghannarong", "Iemtadanai", "Inchaieur", "Inchareon", "Jainukul", "Janpong", "Jatusripitak", "Jetatikarn", "Jetjirawat", "Jivacate", "Juntasa", "Jurangkool", "Kachornsak", "Kadesadayurat", "Kaewburesai", "Kaewmanee", "Kammana", "Kamwilaisak", "Kanjanapas", "Kantawong", "Kaouthai", "Kasamsun", "Kasemsarn", "Kattiya", "Kawrungruang", "Keacham", "Kedmanee", "Khadpo", "Khemanich", "Khumpai", "Khuntilanont", "Kitjakarn", "Klinpraneet", "Kongkatitum", "Kongpaisarn", "Kongsangchai", "Kosaisook", "Kraiputra", "Kulawanit", "Kunakorn", "Kunchai", "Kurusarttra", "Kurusatienkit", "Kwaigno", "Lamwilai", "Larpthawornkiet", "Leekpai", "Leekpie", "Leelapun", "Leeyao", "Lekcharuthas", "Lertkunakorn", "Limthongkul", "Luang", "Mahagitsiri", "Maleenon", "Maleenont", "Maneerattana", "Meesang", "Monkoltham", "Montri", "Mookjai", "Nakpradith", "Nantakarn", "Narkbunnum", "Narkhirunkanok", "Narongdid", "Nimitwanitch", "Niratpattanasai", "Nitaya", "Nitpattanasai", "Noppachorn", "Ornlamai", "Ornwimol", "Pachrapa", "Paireerak", "Paithoonbuathong", "Palapol", "Palathai", "Panichwit", "Panomyaong", "Panyarachun", "Paowsong", "Parnpradub", "Parnthep", "Parnthong", "Patalung", "Phatipatanawong", "Phornprapha", "Phrompan", "Pibul", "Pimolkittikool", "Pinthong", "Plainukool", "Plaphol", "Pongchandaj", "Pongsak", "Pongsanam", "Ponhpaiboon", "Pookusuwan", "Poolvaraluck", "Poonlarp", "Pornpipatpong", "Pradchaphet", "Prapanpoj", "Prapass", "Praphasirirat", "Prasarttong", "Prasongsanti", "Prateung", "Prempree", "Prinya", "Prugsanapan", "Puarborn", "Pumpihon", "Puntasrima", "Punyawong", "Pureesrisak", "Putrie", "Rardchawat", "Ratana", "Ratanarak", "Rattanakosin", "Rattanapong", "Rojjanasukchai", "Rojumanong", "Saenamuang", "Sakdathorn", "Samenem", "Sangsorn", "Sangwit", "Sansurin", "Santisakul", "Sanya", "Saowaluk", "Sasiprapa", "Sathianthai", "Sawasdipon", "Sepsook", "Shimma", "Shinawatra", "Sindudeja", "Singhapat", "Singharattanapan", "Sintawichai", "Sinthudecha", "Sirishumsaeng", "Sirisopa", "Siriwanich", "Sitdhirasdr", "Sivaraksa", "Somwan", "Songprawati", "Souvanatong", "Srichure", "Sripituksakul", "Sriroj", "Srisai", "Srisati", "Sriwarunyu", "Sudham", "Sukbunsung", "Suksabaijai", "Sundaravej", "Sunthorn", "Suntornnitikul", "Suparat", "Supasawat", "Supitayaporn", "Suppamongkon", "Suprija", "Supsampantuwongse", "Suramongkol", "Sutabuhr", "Sutasanachinda", "Suttikul", "Suttirat", "Tanasugarn", "Tangwongsan", "Tansoongnen", "Tantasatityanon", "Tawisuwan", "Temirak", "Terdsak", "Thabchumpon", "Thaibangouy", "Thanasukolwit", "Thanwareth", "Thaugsuban", "Thongthang", "Thumying", "Tinsulaananda", "Tinsulanonda", "Tomson", "Tongproh", "Traivut", "Trivisvavet", "Tuntayakul", "Udomprecha", "Vanich", "Veerapol", "Vejjajiva", "Vijitpongpun", "Vilailuck", "Vipavakit", "Visalyaputra", "Wattanapanit", "Wattanasin", "Wechsupaporn", "Wichasak", "Willapana", "Wisetkaew", "Wongkrachang", "Wongrutiyan", "Wongsawat", "Wongsuwon", "Yodsuwan", "Yongchaiyudh", "Yongchaiyuth", "Yoobamroong", "Yoonim", "Yoovidhya", "Yubamrung", "Yuvaves"]
+    ];
+
+    const RAW_BD_POOLS = [
+      ["Aalok", "Aashish", "Aashutosh", "Abhijeet", "Abhijit", "Abhik", "Abhimanuya", "Abhimanya", "Abhirup", "Abhoy", "Abhra", "Achintya", "Adler", "Aghor", "Ajeet", "Ajit", "Ajoy", "Akhil", "Akshay", "Akshaya", "Akshya", "Alok", "Alokendra", "Amal", "Amar", "Amit", "Amitaabh", "Amitabh", "Amitabha", "Amitava", "Amiya", "Amolik", "Ananda", "Anik", "Anil", "Aniq", "Anirudha", "Anirvan", "Anjuman", "Anmol", "Anoop", "Anshumaan", "Anshuman", "Anupam", "Anuraag", "Anurag", "Apoorva", "Apurba", "Apurva", "Ardhendu", "Arjun", "Arka", "Arnab", "Arpan", "Arun", "Asheesh", "Ashish", "Ashok", "Ashutosh", "Asis", "Asok", "Asotosa", "Aswinikumar", "Atul", "Baadal", "Badal", "Baldeb", "Balendra", "Balinder", "Bankimchandra", "Banshi", "Banshidhar", "Banshilal", "Bansi", "Bansidhar", "Bansilal", "Basant", "Basil", "Benoy", "Bharat", "Bhashkar", "Bhaskor", "Bhavani", "Bhola", "Bholanath", "Bhoopendra", "Bhubaneswar", "Bhudeb", "Bihari", "Biharilal", "Biju", "Bimal", "Biman", "Binod", "Bipin", "Birendra", "Birendramohan", "Bishnu", "Bishwa", "Bishwanath", "Biswajeet", "Bitan", "Brajamohan", "Brajmohan", "Brijamohan", "Brijmohan", "Buddhadeb", "Chaaruchandra", "Chaitan", "Chakradhar", "Chakrapaani", "Chaman", "Chamanlal", "Champabati", "Champavati", "Chandan", "Chandra", "Chandrabhan", "Chandrachur", "Chandragupt", "Chandrahaas", "Chandrakiran", "Chandrakishore", "Chandrakumar", "Chandramauli", "Chandramohan", "Chandran", "Chandranath", "Chandraprakaash", "Chandraprakash", "Chandrashekar", "Chandrashekhar", "Chandravadan", "Charuchandra", "Chaten", "Chayan", "Chetan", "Chinmay", "Chintan", "Chirakumar", "Chittaranjan", "Deb", "Debabrata", "Debashis", "Debashish", "Debendra", "Debendranath", "Deepak", "Deepankar", "Deependra", "Deependu", "Deepesh", "Deeptendu", "Deeptimay", "Deeptimoy", "Dev Kumar", "Devadas", "Devakumar", "Devdas", "Deveedaas", "Deveeprasad", "Devendranath", "Devesh", "Devidaas", "Devidas", "Deviprasad", "Dheerandra", "Dheerendra", "Dhir", "Dhirendra", "Dhirendro", "Dinabandhu", "Dinesh", "Dipankar", "Dipen", "Dipendra", "Dipesh", "Diptendu", "Dwaraka", "Dwarakaa", "Dwarka", "Dwarka Nath", "Dwarkanath", "Dwijendra", "Dwijendralal", "Dwijendranath", "Dwijesh", "Eekalabya", "Ekalavya", "Ekambar", "Eknath", "Faalgun", "Falgu", "Falgun", "Fanibhusan", "Fanish", "Gadhar", "Gagan", "Gajendra", "Gajendranath", "Ganesh", "Gangesh", "Gaurav", "Gaureeshankar", "Gaurinandan", "Gaurishankar", "Gautam", "Gautama", "Girish", "Gobardhan", "Gobinda", "Gopaal", "Gopal", "Gopalgobinda", "Gopichand", "Gour", "Gourab", "Gourinandan", "Gourishankar", "Goutam", "Guru", "Gurupada", "Hari", "Harihar", "Harit", "Harsh", "Harsha", "Hem", "Hemanga", "Hemchandra", "Heramba", "Herambwa", "Himadri", "Himaghana", "Himanish", "Hiran", "Hiranmay", "Hiranmaya", "Hrishab", "Hrishabh", "Indra", "Indrajit", "Indranil", "Indrashis", "Indrashish", "Ishwar", "Jagadish", "Jagadisha", "Jagannath", "Jagat", "Jagdish", "Jaidev", "Jaladhar", "Jatindra", "Jatindranath", "Jay", "Jayanta", "Jayashish", "Jaydeb", "Joy", "Kailash", "Kamal", "Lalit", "Malay", "Mihir", "Milan", "Mithun", "Nayan", "Nikhil", "Pabok", "Parth", "Partho", "Phanish", "Pranab", "Pranav", "Ramesh", "Rishabh", "Roshan", "Sanjay", "Satyajeet", "Satyajit", "Satyen", "Shaan", "Shantanu", "Shisheer", "Shishir", "Shubhang", "Sisir", "Som", "Som Nath", "Somu", "Sonu", "Subhash", "Sudeep", "Sudip", "Suresh", "Swapnil", "Tapas", "Utpal", "Vikrant", "Vinod", "Virendra", "Vishwajeet", "Vishwajit", "Vishwanath", "Vivek"],
+      ["Abed", "Abhedananda", "Acharya", "Acharyya", "Adhikari", "Aich", "Alam", "Alim", "Asad", "Asharaful", "Azam", "Babaji", "Bachchan", "Bachchu", "Bagchi", "Baidya", "Baij", "Bakshi", "Banarje", "Bandopadhyay", "Bandyopadhyay", "Banerjee", "Bardhan", "Barkat", "Barua", "Basak", "Basu", "Begum", "Bhaduri", "Bhanja", "Bharadwaj", "Bhattacharya", "Bhattacharyya", "Bhonda", "Bhowmick", "Bhuiyan", "Bisharad", "Biswas", "Boral", "Bose", "Brahmachari", "Brahmananda", "Brata", "Buksh", "Chakrabarti", "Chakrabarty", "Chakraborty", "Chakravarty", "Chakravorty", "Chakrobarty", "Chandra", "Chatterjee", "Chattopadhyay", "Chaudhuri", "Chinmoy", "Choudhry", "Choudhury", "Chowdhury", "Chowdury", "Dabaji", "Dam", "Das", "Dasgupta", "Datta", "Debnath", "Debroy", "Devi", "Dey", "Dinda", "Dutt", "Dutta", "Gain", "Gangopadhyay", "Ganguli", "Ganguly", "Gayen", "Ghani", "Ghatak", "Ghose", "Ghosemajumder", "Ghosh", "Ghoshal", "Giri", "Goswami", "Guha", "Guhathakurta", "Gupta", "Hamid", "Haque", "Hazra", "Hore", "Hossain", "Huq", "Jain", "Jatin", "Joyanto", "Kabir", "Kalyanpur", "Kar", "Karim", "Karmakar", "Khan", "Khanum", "Khuro", "Kivaraj", "Kotal", "Kriplani", "Kumar", "Lahiri", "Latif", "Lohani", "MAmun", "Magsaysay", "Mahalanabis", "Mahalanobis", "Maharaj", "Mahasaya", "Mahmud", "Maitra", "Maity", "Maji", "Majumdar", "Majumder", "Malakar", "Mallick", "Mandal", "Manwar", "Matri", "Mazumdar", "Mazumder", "Miah", "Mirza", "Mitra", "Mokammel", "Momen", "Mondal", "Muhkerjee", "Mukerjea", "Mukerji", "Mukharji", "Mukherjee", "Mukherji", "Mukhopadhyay", "Mukhopdadhyay", "Mullick", "Munindra", "Murshid", "Musa", "Nabi", "Nag", "Nagari", "Nagchaudhuri", "Naidu", "Nandi", "Nandy", "Nasrin", "Nazimuddin", "Niyogi", "Ojha", "Osmani", "Pal", "Panja", "Paramahamsa", "Parveen", "Phonte", "Prabhupada", "Pramanick", "Pramanik", "Pyne", "Qamar", "Quadir", "Raha", "Rahaman", "Rahman", "Rai", "Raihan", "Rakib", "Rani", "Ranjan", "Rashmoni", "Ray", "Raychaudhuri", "Roy", "Sagnik", "Saha", "Salimullah", "Samad", "Sana", "Sanu", "Sanyal", "Sarasvati", "Saraswat", "Sarkar", "Sasmal", "Sastri", "Satyananda", "Sayeed", "Sekhar", "Sen", "Sengupta", "Sett", "Shahidullah", "Shaikh", "Shankar", "Sharma", "Shastri", "Shekhar", "Shome", "Shonku", "Sikdar", "Sil", "Singh", "Sinha", "Siraj", "Sircar", "Sobhan", "Som", "Sorcar", "Suhrawardy", "Sumon", "Tagore", "Talukdar", "Thakur", "Thakurta", "Uddin", "Vibhushan", "Vidyabhusan", "Vidyasagar", "Vivekananda", "Waddedar", "Yagnik", "Yunus", "Zia"]
+    ];
+
+    function sanitizePool(items) {
+      const cleaned = [];
+      const seen = new Set();
+      for (const item of items) {
+        if (typeof item !== "string") continue;
+        const val = item.trim().split(/\s+/).join(" ");
+        if (!val || val.includes("-") || val.includes(",")) continue;
+        if (!/[A-Za-z]/.test(val)) continue;
+        const key = val.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          cleaned.push(val);
+        }
+      }
+      return cleaned;
+    }
+
+    function buildCleanPools(rawPools) {
+      return rawPools.map(sanitizePool).filter(sub => sub.length > 0);
+    }
+
+    const POOLS = {
+      MY: buildCleanPools(RAW_MY_POOLS),
+      TH: buildCleanPools(RAW_TH_POOLS),
+      BD: buildCleanPools(RAW_BD_POOLS)
+    };
+
+    const LOWER = "abcdefghijklmnopqrstuvwxyz";
+    const UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const DIGITS = "0123456789";
+    const ALNUM = LOWER + UPPER + DIGITS;
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function randChoice(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function generateRandomDob() {
+      const start = Date.UTC(1995, 0, 1);
+      const end = Date.UTC(2004, 11, 28);
+      const dayMs = 24 * 60 * 60 * 1000;
+      const totalDays = Math.floor((end - start) / dayMs);
+      const d = new Date(start + randInt(0, totalDays) * dayMs);
+      const dd = String(d.getUTCDate()).padStart(2, "0");
+      const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+      const yyyy = d.getUTCFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function generatePhone(region) {
+      if (region === "MY") return `1138${randInt(100000, 999999)}`;
+      if (region === "BD") return `123674${randInt(1000, 9999)}`;
+      return `6163${randInt(10000, 99999)}`;
+    }
+
+    function enforcePasswordCriteria(pwd) {
+      const chars = pwd.split("").filter(c => !/\s/.test(c));
+      while (chars.length < MIN_LENGTH) {
+        chars.push(randChoice(ALNUM));
+      }
+      if (chars.length > MAX_LENGTH) {
+        chars.length = MAX_LENGTH;
+      }
+      if (chars.length >= 3) {
+        if (!chars.some(c => UPPER.includes(c))) chars[0] = randChoice(UPPER);
+        if (!chars.some(c => LOWER.includes(c))) chars[1] = randChoice(LOWER);
+        if (!chars.some(c => DIGITS.includes(c))) chars[chars.length - 1] = randChoice(DIGITS);
+      }
+      return chars.join("");
+    }
+
+    function generatePassword() {
+      const lowerLen = randInt(6, 8);
+      let raw = "";
+      for (let i = 0; i < lowerLen; i++) raw += randChoice(LOWER);
+      for (let i = 0; i < 4; i++) raw += randChoice(DIGITS);
+      return enforcePasswordCriteria(raw);
+    }
+
+    function generateHumanString(baseName, minLen = 3, maxLen = 15) {
+      let clean = baseName.toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (!clean) clean = "user";
+
+      const suffixType = randChoice(["digits", "mixed", "year"]);
+      let suffix = "";
+      if (suffixType === "digits") {
+        suffix = String(randInt(10, 999));
+      } else if (suffixType === "mixed") {
+        suffix = `${randChoice(LOWER)}${randChoice(LOWER)}${randInt(1, 99)}`;
+      } else {
+        suffix = String(Math.random() < 0.5 ? randInt(80, 99) : randInt(1985, 2005));
+      }
+
+      const maxSuffixLen = Math.max(0, maxLen - 2);
+      suffix = suffix.slice(0, maxSuffixLen);
+      const maxBaseLen = Math.max(1, maxLen - suffix.length);
+      let result = `${clean.slice(0, maxBaseLen)}${suffix}`;
+
+      while (result.length < minLen) {
+        result += randChoice(DIGITS);
+      }
+      return result.slice(0, maxLen);
+    }
+
+    function pickNamePair(region) {
+      const pools = POOLS[region];
+      if (region === "MY") {
+        const chosenPool = randChoice(pools);
+        return [randChoice(chosenPool), randChoice(chosenPool)];
+      }
+      const fname = randChoice(pools[0]);
+      const lname = randChoice(pools.length > 1 ? pools[1] : pools[0]);
+      return [fname, lname];
+    }
+
+    function buildFilename(region, idx) {
+      if (region === "MY") return `OZ MY ${idx}.txt`;
+      if (region === "TH") return `OZ TH OW ${idx}.txt`;
+      return `${idx} BD OW.txt`;
+    }
+
+    function createProfile(region, idx) {
+      const dob = generateRandomDob();
+      const [fname, lname] = pickNamePair(region);
+      const phone = generatePhone(region);
+      const pwd = generatePassword();
+      const login = generateHumanString(randChoice([fname, lname]), 3, 15);
+      const emailPrefix = generateHumanString(randChoice([fname, lname]), 5, 20);
+      const email = `${emailPrefix}@${randChoice(DOMAINS)}`;
+
+      return {
+        filename: buildFilename(region, idx),
+        content: `${dob}\n\n${fname}\n${lname}\n\n${phone}\n\n${pwd}\n${login}\n${email}\n`
+      };
+    }
+
+    const regionEl = document.getElementById("region");
+    const startIndexEl = document.getElementById("startIndex");
+    const countEl = document.getElementById("count");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const previewBtn = document.getElementById("previewBtn");
+    const statusText = document.getElementById("statusText");
+    const previewGrid = document.getElementById("previewGrid");
+    const poolStats = document.getElementById("poolStats");
+
+    function updatePoolStats() {
+      const r = regionEl.value;
+      const p = POOLS[r];
+      if (r === "MY") {
+        poolStats.textContent = `MY pool: ${p[0].length} + ${p[1].length} sanitized tokens · File pattern: OZ MY {idx}.txt`;
+      } else if (r === "TH") {
+        poolStats.textContent = `TH pool: ${p[0].length} first names × ${p[1].length} last names · File pattern: OZ TH OW {idx}.txt`;
+      } else {
+        poolStats.textContent = `BD pool: ${p[0].length} first names × ${p[1].length} last names · File pattern: {idx} BD OW.txt`;
+      }
+    }
+
+    function renderPreview() {
+      const region = regionEl.value;
+      const startIndex = Math.max(1, parseInt(startIndexEl.value, 10) || 1);
+      const count = Math.max(1, parseInt(countEl.value, 10) || 1);
+      const sampleCount = Math.min(3, count);
+
+      previewGrid.innerHTML = "";
+      for (let i = 0; i < sampleCount; i++) {
+        const item = createProfile(region, startIndex + i);
+        const box = document.createElement("div");
+        box.className = "sample-box";
+        box.innerHTML = `
+          <div class="sample-meta">
+            <span>${item.filename}</span>
+            <button type="button" class="copy-mini">Copy</button>
+          </div>
+          <pre></pre>
+        `;
+        box.querySelector("pre").textContent = item.content;
+        box.querySelector(".copy-mini").addEventListener("click", async (e) => {
+          await navigator.clipboard.writeText(item.content);
+          const btn = e.currentTarget;
+          btn.textContent = "Copied";
+          setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+        });
+        previewGrid.appendChild(box);
+      }
+    }
+
+    async function handleGenerateZip() {
+      const region = regionEl.value;
+      const startIndex = parseInt(startIndexEl.value, 10);
+      const count = parseInt(countEl.value, 10);
+
+      if (!Number.isInteger(startIndex) || startIndex < 1) {
+        statusText.textContent = "Start index must be >= 1";
+        statusText.className = "status error";
+        return;
+      }
+      if (!Number.isInteger(count) || count < 1 || count > 50000) {
+        statusText.textContent = "File count must be between 1 and 50,000";
+        statusText.className = "status error";
+        return;
+      }
+
+      downloadBtn.disabled = true;
+      statusText.className = "status";
+      statusText.textContent = `Generating ${count} files...`;
+
+      await new Promise(r => setTimeout(r, 15));
+
+      try {
+        const zip = new JSZip();
+        for (let i = 0; i < count; i++) {
+          const item = createProfile(region, startIndex + i);
+          zip.file(item.filename, item.content);
+        }
+
+        statusText.textContent = "Packaging .ZIP archive...";
+        const blob = await zip.generateAsync({ type: "blob" });
+        const zipName = `profiles_${region}_${startIndex}_${startIndex + count - 1}.zip`;
+
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = zipName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+
+        statusText.textContent = `Done: ${zipName} (${count} files)`;
+      } catch (err) {
+        statusText.textContent = `Error: ${err.message}`;
+        statusText.className = "status error";
+      } finally {
+        downloadBtn.disabled = false;
+      }
+    }
+
+    regionEl.addEventListener("change", () => {
+      updatePoolStats();
+      renderPreview();
+    });
+    startIndexEl.addEventListener("input", renderPreview);
+    countEl.addEventListener("input", renderPreview);
+    previewBtn.addEventListener("click", renderPreview);
+    downloadBtn.addEventListener("click", handleGenerateZip);
+
+    updatePoolStats();
+    renderPreview();
+  </script>
+</body>
+</html>
