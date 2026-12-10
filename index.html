@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Profile Data Generator — ML Test Suite</title>
+  <title>Profile Generator</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
@@ -51,19 +51,6 @@
     h1 {
       font-size: 1.35rem;
       margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .badge {
-      font-size: 0.75rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(88, 166, 255, 0.14);
-      color: var(--blue);
-      border: 1px solid rgba(88, 166, 255, 0.35);
-      font-weight: 500;
     }
 
     .card {
@@ -76,7 +63,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 16px;
     }
 
@@ -89,6 +76,7 @@
     }
 
     select,
+    input[type="text"],
     input[type="number"] {
       width: 100%;
       padding: 10px 12px;
@@ -102,6 +90,7 @@
     }
 
     select:focus,
+    input[type="text"]:focus,
     input[type="number"]:focus {
       border-color: var(--blue);
     }
@@ -183,7 +172,6 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 12px;
-      position: relative;
     }
 
     .sample-meta {
@@ -217,29 +205,27 @@
       white-space: pre-wrap;
       word-break: break-all;
     }
-
-    .meta-info {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 12px;
-    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>Profile Data Generator <span class="badge">ML Test Suite</span></h1>
-      <span style="font-size: 0.84rem; color: var(--muted);">Client-side · Zero backend</span>
+      <h1>Profile Generator</h1>
     </header>
 
     <div class="card">
       <div class="grid">
         <div>
-          <label for="region">Region</label>
-          <select id="region">
-            <option value="MY">MY — Malaysia (OZ MY {idx}.txt)</option>
-            <option value="TH">TH — Thailand (OZ TH OW {idx}.txt)</option>
-            <option value="BD">BD — Bangladesh ({idx} BD OW.txt)</option>
+          <label for="prefix">Prefix</label>
+          <input type="text" id="prefix" value="OZ" placeholder="e.g. OZ, AS, NT" />
+        </div>
+
+        <div>
+          <label for="country">Country</label>
+          <select id="country">
+            <option value="MY">MY</option>
+            <option value="TH">TH</option>
+            <option value="BD">BD</option>
           </select>
         </div>
 
@@ -249,7 +235,7 @@
         </div>
 
         <div>
-          <label for="count">File Count</label>
+          <label for="count">Count</label>
           <input type="number" id="count" value="25" min="1" max="50000" step="1" />
         </div>
       </div>
@@ -257,15 +243,13 @@
       <div class="actions">
         <button id="downloadBtn" class="btn-primary">Generate & Download .ZIP</button>
         <button id="previewBtn" class="btn-secondary">Refresh Preview</button>
-        <span id="statusText" class="status">Ready to generate</span>
+        <span id="statusText" class="status">Ready</span>
       </div>
-
-      <div class="meta-info" id="poolStats"></div>
     </div>
 
     <div class="card">
       <div class="preview-header">
-        <span class="preview-title">Generated Profile Preview (first 3 files)</span>
+        <span class="preview-title">Preview</span>
       </div>
       <div id="previewGrid" class="preview-grid"></div>
     </div>
@@ -343,9 +327,9 @@
       return `${dd}/${mm}/${yyyy}`;
     }
 
-    function generatePhone(region) {
-      if (region === "MY") return `1138${randInt(100000, 999999)}`;
-      if (region === "BD") return `123674${randInt(1000, 9999)}`;
+    function generatePhone(country) {
+      if (country === "MY") return `1138${randInt(100000, 999999)}`;
+      if (country === "BD") return `123674${randInt(1000, 9999)}`;
       return `6163${randInt(10000, 99999)}`;
     }
 
@@ -398,9 +382,9 @@
       return result.slice(0, maxLen);
     }
 
-    function pickNamePair(region) {
-      const pools = POOLS[region];
-      if (region === "MY") {
+    function pickNamePair(country) {
+      const pools = POOLS[country];
+      if (country === "MY") {
         const chosenPool = randChoice(pools);
         return [randChoice(chosenPool), randChoice(chosenPool)];
       }
@@ -409,57 +393,47 @@
       return [fname, lname];
     }
 
-    function buildFilename(region, idx) {
-      if (region === "MY") return `OZ MY ${idx}.txt`;
-      if (region === "TH") return `OZ TH OW ${idx}.txt`;
-      return `${idx} BD OW.txt`;
+    function buildFilename(prefix, country, idx) {
+      const p = (prefix || "").trim() || "OZ";
+      if (country === "MY") return `${p} MY ${idx}.txt`;
+      if (country === "TH") return `${p} TH OW ${idx}.txt`;
+      return `${p} BD OW ${idx}.txt`;
     }
 
-    function createProfile(region, idx) {
+    function createProfile(prefix, country, idx) {
       const dob = generateRandomDob();
-      const [fname, lname] = pickNamePair(region);
-      const phone = generatePhone(region);
+      const [fname, lname] = pickNamePair(country);
+      const phone = generatePhone(country);
       const pwd = generatePassword();
       const login = generateHumanString(randChoice([fname, lname]), 3, 15);
       const emailPrefix = generateHumanString(randChoice([fname, lname]), 5, 20);
       const email = `${emailPrefix}@${randChoice(DOMAINS)}`;
 
       return {
-        filename: buildFilename(region, idx),
+        filename: buildFilename(prefix, country, idx),
         content: `${dob}\n\n${fname}\n${lname}\n\n${phone}\n\n${pwd}\n${login}\n${email}\n`
       };
     }
 
-    const regionEl = document.getElementById("region");
+    const prefixEl = document.getElementById("prefix");
+    const countryEl = document.getElementById("country");
     const startIndexEl = document.getElementById("startIndex");
     const countEl = document.getElementById("count");
     const downloadBtn = document.getElementById("downloadBtn");
     const previewBtn = document.getElementById("previewBtn");
     const statusText = document.getElementById("statusText");
     const previewGrid = document.getElementById("previewGrid");
-    const poolStats = document.getElementById("poolStats");
-
-    function updatePoolStats() {
-      const r = regionEl.value;
-      const p = POOLS[r];
-      if (r === "MY") {
-        poolStats.textContent = `MY pool: ${p[0].length} + ${p[1].length} sanitized tokens · File pattern: OZ MY {idx}.txt`;
-      } else if (r === "TH") {
-        poolStats.textContent = `TH pool: ${p[0].length} first names × ${p[1].length} last names · File pattern: OZ TH OW {idx}.txt`;
-      } else {
-        poolStats.textContent = `BD pool: ${p[0].length} first names × ${p[1].length} last names · File pattern: {idx} BD OW.txt`;
-      }
-    }
 
     function renderPreview() {
-      const region = regionEl.value;
+      const prefix = prefixEl.value;
+      const country = countryEl.value;
       const startIndex = Math.max(1, parseInt(startIndexEl.value, 10) || 1);
       const count = Math.max(1, parseInt(countEl.value, 10) || 1);
       const sampleCount = Math.min(3, count);
 
       previewGrid.innerHTML = "";
       for (let i = 0; i < sampleCount; i++) {
-        const item = createProfile(region, startIndex + i);
+        const item = createProfile(prefix, country, startIndex + i);
         const box = document.createElement("div");
         box.className = "sample-box";
         box.innerHTML = `
@@ -481,7 +455,8 @@
     }
 
     async function handleGenerateZip() {
-      const region = regionEl.value;
+      const prefix = prefixEl.value;
+      const country = countryEl.value;
       const startIndex = parseInt(startIndexEl.value, 10);
       const count = parseInt(countEl.value, 10);
 
@@ -491,7 +466,7 @@
         return;
       }
       if (!Number.isInteger(count) || count < 1 || count > 50000) {
-        statusText.textContent = "File count must be between 1 and 50,000";
+        statusText.textContent = "Count must be between 1 and 50,000";
         statusText.className = "status error";
         return;
       }
@@ -505,13 +480,14 @@
       try {
         const zip = new JSZip();
         for (let i = 0; i < count; i++) {
-          const item = createProfile(region, startIndex + i);
+          const item = createProfile(prefix, country, startIndex + i);
           zip.file(item.filename, item.content);
         }
 
-        statusText.textContent = "Packaging .ZIP archive...";
+        statusText.textContent = "Packaging .ZIP...";
         const blob = await zip.generateAsync({ type: "blob" });
-        const zipName = `profiles_${region}_${startIndex}_${startIndex + count - 1}.zip`;
+        const cleanPrefix = (prefix || "").trim() || "OZ";
+        const zipName = `profiles_${cleanPrefix}_${country}_${startIndex}_${startIndex + count - 1}.zip`;
 
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
@@ -521,7 +497,7 @@
         link.remove();
         setTimeout(() => URL.revokeObjectURL(link.href), 5000);
 
-        statusText.textContent = `Done: ${zipName} (${count} files)`;
+        statusText.textContent = `Done: ${zipName}`;
       } catch (err) {
         statusText.textContent = `Error: ${err.message}`;
         statusText.className = "status error";
@@ -530,16 +506,13 @@
       }
     }
 
-    regionEl.addEventListener("change", () => {
-      updatePoolStats();
-      renderPreview();
-    });
+    prefixEl.addEventListener("input", renderPreview);
+    countryEl.addEventListener("change", renderPreview);
     startIndexEl.addEventListener("input", renderPreview);
     countEl.addEventListener("input", renderPreview);
     previewBtn.addEventListener("click", renderPreview);
     downloadBtn.addEventListener("click", handleGenerateZip);
 
-    updatePoolStats();
     renderPreview();
   </script>
 </body>
